@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Как зайти — Строй \ Убивай</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head"></header>
+
+  <div class="page page--inner">
+    <div class="layout-main" id="content">
+      <div id="catColPlaceholder"></div>
+      <div class="content-col">
+        <main class="content-card">
+          <article class="article">
+            <header class="article__head">
+              <h1 class="article__title">Как зайти</h1>
+              <p class="article__meta">Steam, Garry's Mod, подключение</p>
+            </header>
+            <div class="article__body">
+              <ol class="list-steps">
+                <li>Установите <strong>Steam</strong> и <strong>Garry's Mod</strong>.</li>
+                <li>Подпишитесь на <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3376916836" target="_blank" rel="noopener">Steam-коллекцию аддонов</a> — без неё часть контента не загрузится.</li>
+                <li>Нажмите <strong>Connect</strong> ниже или в консоли игры введите: <code class="inline-code">connect 79.137.192.234:27015</code></li>
+                <li>Дождитесь загрузки аддонов при первом входе — это займёт несколько минут.</li>
+              </ol>
+              <p class="connect-row">
+                <a class="btn-connect" href="steam://connect/79.137.192.234:27015">Connect</a>
+                <span class="connect-ip">79.137.192.234:27015</span>
+              </p>
+              <h2>Если не получается зайти</h2>
+              <p>Проверьте, что Garry's Mod запущен и обновлён. Убедитесь, что аддоны из коллекции скачались. Если сервер недоступен — напишите в <a href="svyaz.html">Discord</a>, возможно идёт перезагрузка или обновление.</p>
+            </div>
+            <footer class="article__foot">
+              <p class="article__updated">Страница: апрель 2026</p>
+            </footer>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+</body>
+</html>

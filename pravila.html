@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Правила сервера — Строй \ Убивай</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head"></header>
+
+  <div class="page page--inner">
+    <div class="layout-main" id="content">
+      <div id="catColPlaceholder"></div>
+      <div class="content-col">
+        <section class="rules-block" id="rules-doc" aria-labelledby="rules-heading">
+          <div class="rules-block__head">
+            <h1 id="rules-heading" class="rules-block__title">Правила сервера</h1>
+            <p class="rules-block__meta">
+              Актуальный документ с правилами. Редактируйте
+              <a href="https://docs.google.com/document/d/1ubaGZdPkVz9zSuMgEl8TK8vH9ftt85Zz4pnVa-Faj0c/edit" target="_blank" rel="noopener">исходный документ</a> — изменения появятся здесь автоматически.
+            </p>
+            <p id="pravila-status" class="pravila-status" aria-live="polite"></p>
+          </div>
+          <div id="pravila-doc" class="pravila-doc-wrap"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+  <script src="pravila.js"></script>
+</body>
+</html>

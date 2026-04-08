@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Строй \ Убивай — главная</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ПЕРЕМЕННЫЕ ВИДИМОСТИ РАЗДЕЛОВ
+       Поставьте display:none чтобы скрыть раздел из навигации
+       ═══════════════════════════════════════════════════════════ -->
+  <style>
+    /* Скрыть блог разработчика: раскомментируйте строку ниже */
+    /* #nav-blog, #toc-blog, #section-blog { display: none !important; } */
+  </style>
+
+  <header class="site-head">
+    <div class="site-head__inner">
+      <div class="site-head__brand">
+        <a class="site-head__logo" href="index.html">Строй <span class="site-head__slash">\</span> Убивай</a>
+        <span class="site-head__tag">Garry's Mod · Sandbox</span>
+      </div>
+      <nav class="head-nav" aria-label="Быстрые ссылки">
+        <a href="index.html">Главная</a>
+        <a href="o-servere.html">О сервере</a>
+        <a href="pravila.html">Правила</a>
+        <a href="istoriya.html">История</a>
+        <a href="svyaz.html">Связь</a>
+        <a id="nav-blog" href="blog.html">Блог</a>
+        <a class="head-nav__wiki" href="wiki-app/index.html" target="_blank" rel="noopener">Gwiki ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__banner" role="img" aria-label="" id="heroBanner">
+        <div class="hero__glow" id="heroGlow"></div>
+      </div>
+      <div class="hero__panel">
+        <h1 id="hero-title" class="hero__title">Строй <span class="hero__slash">\</span> Убивай</h1>
+        <p class="hero__lead">Песочница Garry's Mod: стройте, экспериментируйте, устраивайте сценарии и играйте по правилам сообщества.</p>
+        <div class="hero__connect">
+          <a class="btn-connect btn-connect--hero" href="steam://connect/79.137.192.234:27015">Connect</a>
+          <span class="connect-ip">79.137.192.234:27015</span>
+        </div>
+        <p class="hero__hint">Нужны Garry's Mod и <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3376916836" target="_blank" rel="noopener">аддоны из коллекции</a>.</p>
+      </div>
+    </section>
+
+    <!-- Двухколоночный лейаут: категории + контент -->
+    <div class="layout-main" id="content">
+
+      <!-- Левый столбец: первостепенные категории -->
+      <aside class="cat-col" aria-label="Разделы сайта">
+
+        <!-- Блок 1: основные страницы -->
+        <nav class="cat-nav">
+          <a class="cat-nav__item is-active" href="index.html" data-page="index.html">
+            <span class="cat-nav__label">Баннер и Connect</span>
+          </a>
+          <a class="cat-nav__item" href="o-servere.html" data-page="o-servere.html">
+            <span class="cat-nav__label">О сервере</span>
+          </a>
+          <a class="cat-nav__item" href="svyaz.html" data-page="svyaz.html">
+            <span class="cat-nav__label">Связь</span>
+          </a>
+          <a class="cat-nav__item" href="pravila.html" data-page="pravila.html">
+            <span class="cat-nav__label">Правила сервера</span>
+          </a>
+          <a class="cat-nav__item" href="kak-zayti.html" data-page="kak-zayti.html">
+            <span class="cat-nav__label">Как зайти</span>
+          </a>
+        </nav>
+
+        <!-- Блок 2: блог + gwiki -->
+        <nav class="cat-nav">
+          <a class="cat-nav__item" id="toc-blog" href="blog.html" data-page="blog.html">
+            <span class="cat-nav__label">Блог разработчика</span>
+          </a>
+          <a class="cat-nav__item cat-nav__item--wiki" href="wiki-app/index.html" target="_blank" rel="noopener">
+            <span class="cat-nav__label">Gwiki ↗</span>
+          </a>
+        </nav>
+
+      </aside>
+
+      <!-- Правый столбец: контент -->
+      <div class="content-col">
+        <main class="content-card">
+          <article class="article">
+            <header class="article__head">
+              <h2 class="article__title">Добро пожаловать</h2>
+              <p class="article__meta">Главная страница сервера «Строй \ Убивай»</p>
+            </header>
+            <div class="article__body">
+              <p>Здесь собрана вся информация о сервере: режим, подключение, правила, связь и история. Разделы слева ведут на отдельные страницы.</p>
+
+              <h2>Коротко о сервере</h2>
+              <p>Свободная песочница с упором на строительство, тесты оружия и сценарии без жёсткого сюжета. Нет рейтинга, нет обязательных заданий — просто делайте что хотите, пока не мешаете другим. Администрация следит за порядком; спорные моменты решаются по актуальным правилам и здравому смыслу.</p>
+
+              <h2>С чего начать</h2>
+              <ul class="list-spaced">
+                <li><a href="kak-zayti.html">Как зайти</a> — подключение, аддоны, первые шаги</li>
+                <li><a href="pravila.html">Правила сервера</a> — обязательно прочитайте перед игрой</li>
+                <li><a href="svyaz.html">Связь</a> — Discord, Steam-коллекция и контакты</li>
+                <li><a href="faq.html">Частые вопросы</a> — ответы на типичные проблемы</li>
+              </ul>
+
+              <h2>Ресурсы</h2>
+              <p>
+                <a href="https://discord.gg/AVwJDVncsq" target="_blank" rel="noopener">Discord сервера</a> ·
+                <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3376916836" target="_blank" rel="noopener">Steam-коллекция</a> ·
+                <a href="https://docs.google.com/document/d/1ubaGZdPkVz9zSuMgEl8TK8vH9ftt85Zz4pnVa-Faj0c/preview" target="_blank" rel="noopener">Правила (Google Docs)</a>
+              </p>
+
+              <div class="wiki-promo" id="section-blog" style="display:none"><!-- блог-промо скрыт --></div>
+            </div>
+            <footer class="article__foot">
+              <p class="article__updated">Страница: апрель 2026</p>
+            </footer>
+          </article>
+        </main>
+      </div>
+
+    </div><!-- /layout-main -->
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var page = location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.cat-nav__item[data-page]').forEach(function (a) {
+        if (a.dataset.page === page) a.classList.add('is-active');
+      });
+    })();
+  </script>
+  <script>
+    // Пятно едет по периметру баннера
+    (function() {
+      var banner = document.getElementById('heroBanner');
+      var glow   = document.getElementById('heroGlow');
+      if (!banner || !glow) return;
+      var t = 0;
+      function tick() {
+        var w = banner.offsetWidth;
+        var h = banner.offsetHeight;
+        var perim = 2 * (w + h);
+        var pos = (t % perim + perim) % perim;
+        var x, y, sx, sy;
+
+        if (pos < w) {
+          // Верхний край — широкое и плоское
+          x = pos; y = 0;
+          sx = 2.2; sy = 0.6;
+        } else if (pos < w + h) {
+          // Правый край — узкое и высокое
+          x = w; y = pos - w;
+          sx = 0.6; sy = 2.2;
+        } else if (pos < 2 * w + h) {
+          // Нижний край — широкое и плоское
+          x = w - (pos - w - h); y = h;
+          sx = 2.2; sy = 0.6;
+        } else {
+          // Левый край — узкое и высокое
+          x = 0; y = h - (pos - 2 * w - h);
+          sx = 0.6; sy = 2.2;
+        }
+
+        glow.style.left = x + 'px';
+        glow.style.top  = y + 'px';
+        glow.style.transform = 'translate(-50%, -50%) scale(' + sx + ', ' + sy + ')';
+        t += 1.2;
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>

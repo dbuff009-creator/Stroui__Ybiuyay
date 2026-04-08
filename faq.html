@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Частые вопросы — Строй \ Убивай</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head"></header>
+
+  <div class="page page--inner">
+    <div class="layout-main" id="content">
+      <div id="catColPlaceholder"></div>
+      <div class="content-col">
+        <main class="content-card">
+          <article class="article">
+            <header class="article__head">
+              <h1 class="article__title">Частые вопросы</h1>
+              <p class="article__meta">Нажмите на вопрос — откроется ответ</p>
+            </header>
+            <div class="article__body">
+              <div class="faq-accordion" role="list">
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="1">Банят за случайное убийство?</button>
+                <div class="faq-a" id="faq-a-1" hidden>
+                  <p>Зависит от ситуации и от актуальных <a href="pravila.html">правил</a>. Случайность не всегда оправдание, если нарушен тон или режим игры — лучше извиниться и не повторять.</p>
+                </div>
+
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="2">Можно стримить или записывать видео?</button>
+                <div class="faq-a" id="faq-a-2" hidden>
+                  <p>Обычно да. Уточните у администрации в <a href="svyaz.html">Discord</a>, если нужны особые условия или съёмка крупных ивентов.</p>
+                </div>
+
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="3">Сервер лагает — что делать?</button>
+                <div class="faq-a" id="faq-a-3" hidden>
+                  <p>Проверьте пинг и стабильность сети, закройте лишние программы, снизьте настройки графики в Garry's Mod. Если лаги у всех — напишите в Discord, возможна перезагрузка или нагрузка на хост.</p>
+                </div>
+
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="4">Где правила и как они обновляются?</button>
+                <div class="faq-a" id="faq-a-4" hidden>
+                  <p>На странице <a href="pravila.html">«Правила сервера»</a>: текст подтягивается с Google Docs через сервер сайта, без встроенного iframe.</p>
+                </div>
+
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="5">Как подписаться на аддоны?</button>
+                <div class="faq-a" id="faq-a-5" hidden>
+                  <p>Откройте <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3376916836" target="_blank" rel="noopener">Steam-коллекцию</a> и нажмите «Подписаться на все». Аддоны скачаются автоматически при следующем запуске Garry's Mod.</p>
+                </div>
+
+                <button type="button" class="faq-q" aria-expanded="false" data-faq="6">Как пожаловаться на игрока?</button>
+                <div class="faq-a" id="faq-a-6" hidden>
+                  <p>Создайте тикет в <a href="svyaz.html">Discord</a>. Укажите ник нарушителя, время и суть ситуации. Скриншоты или видео ускоряют рассмотрение.</p>
+                </div>
+              </div>
+            </div>
+            <footer class="article__foot">
+              <p class="article__updated">Страница: апрель 2026</p>
+            </footer>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+  <script>
+    (function () {
+      document.querySelectorAll(".faq-q").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-faq");
+          var panel = document.getElementById("faq-a-" + id);
+          if (!panel) return;
+          var open = !panel.hidden;
+          document.querySelectorAll(".faq-a").forEach(function (p) { p.hidden = true; });
+          document.querySelectorAll(".faq-q").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+          if (!open) { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

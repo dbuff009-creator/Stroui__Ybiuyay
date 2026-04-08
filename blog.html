@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блог разработчика — Строй \ Убивай</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head"></header>
+
+  <div class="page page--inner">
+    <div class="layout-main" id="content">
+      <div id="catColPlaceholder"></div>
+      <div class="content-col">
+        <main class="content-card">
+          <article class="article">
+            <header class="article__head">
+              <h1 class="article__title">Блог разработчика</h1>
+              <p class="article__meta">Заметки с сервера, обновления и короткие новости</p>
+            </header>
+            <div class="article__body">
+              <div id="dev-blog-root" class="dev-blog">
+                <p class="article__meta">Загрузка…</p>
+              </div>
+
+              <section class="blog-howto" aria-labelledby="howto-title">
+                <h2 id="howto-title">Как добавить пост в блог</h2>
+                <p>Блог работает через API. Три способа добавить запись:</p>
+
+                <h3>Способ 1 — вручную через curl</h3>
+                <p>Замените <code class="inline-code">ВАШ_СЕКРЕТ</code> на значение <code class="inline-code">DEV_BLOG_SECRET</code> из <code class="inline-code">server.js</code>:</p>
+                <pre class="code-block"><code>curl -X POST http://localhost:3000/api/dev-blog \
+  -H "Content-Type: application/json" \
+  -d '{"body":"Текст поста","secret":"ВАШ_СЕКРЕТ"}'</code></pre>
+
+                <h3>Способ 2 — Discord Webhook + скрипт</h3>
+                <ol class="list-steps">
+                  <li>В настройках канала Discord: «Интеграции» → «Вебхуки» → создайте вебхук.</li>
+                  <li>Напишите скрипт, который слушает вебхук и при новом сообщении отправляет POST на <code class="inline-code">/api/dev-blog</code>.</li>
+                  <li>Тело: <code class="inline-code">{"body":"текст","secret":"ВАШ_СЕКРЕТ","source":"discord"}</code></li>
+                </ol>
+
+                <h3>Способ 3 — Discord-бот</h3>
+                <p>Бот следит за каналом и автоматически публикует каждое сообщение в блог. Нужен токен бота и хостинг.</p>
+
+                <p class="article__meta">Секрет по умолчанию: <code class="inline-code">change-me-in-production</code> — смените перед деплоем в <code class="inline-code">server.js</code>.</p>
+              </section>
+            </div>
+            <footer class="article__foot">
+              <p class="article__updated">Страница: апрель 2026</p>
+            </footer>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+  <script>
+    (function () {
+      var root = document.getElementById("dev-blog-root");
+      if (!root) return;
+      fetch("/api/dev-blog")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var posts = data.posts || [];
+          if (!posts.length) {
+            root.innerHTML = '<p>Пока нет записей. Добавьте первую через API по инструкции ниже.</p>';
+            return;
+          }
+          root.innerHTML = posts.map(function (p) {
+            var d = new Date(p.created_at).toLocaleString("ru-RU");
+            var src = p.source ? '<span class="blog-source">' + esc(p.source) + '</span>' : '';
+            return '<article class="dev-blog__post"><header class="dev-blog__post-head"><time>' + d + '</time>' + src + '</header><div class="dev-blog__body">' + esc(p.body).replace(/\n/g, '<br>') + '</div></article>';
+          }).join('');
+        })
+        .catch(function () {
+          root.innerHTML = '<p>Лента недоступна — запустите <code class="inline-code">npm start</code> и обновите страницу.</p>';
+        });
+      function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    })();
+  </script>
+</body>
+</html>

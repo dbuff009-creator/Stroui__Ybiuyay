@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>История сервера — Строй \ Убивай</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="font/Benzin-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ── Фильтры ── */
+    .tl-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .tl-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .tl-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .tl-filter:hover { color: var(--text); border-color: #4a4540; }
+    .tl-filter.is-active { color: var(--text-heading); }
+    .tl-filter.is-active[data-type="all"]    { border-color: var(--accent); }
+    .tl-filter.is-active[data-type="event"]  { border-color: #68b9d1; }
+    .tl-filter.is-active[data-type="update"] { border-color: #7ec98a; }
+    .tl-filter.is-active[data-type="fun"]    { border-color: #e0a84a; }
+    .tl-dot-sm { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Кнопка "только история" */
+    .tl-only-btn {
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .tl-only-btn:hover { color: var(--text); border-color: #4a4540; }
+    .tl-only-btn.is-active { color: var(--text-heading); border-color: var(--accent); }
+
+    /* ── Таймлайн ──
+       Карточки слева, линия с кружками справа.
+       Используем border-right на tl-list как линию.
+    */
+    .tl-list {
+      border-right: 2px solid var(--line);
+      padding-right: 1.5rem; /* отступ от линии до кружка */
+      position: relative;
+    }
+
+    .tl-entry {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .tl-entry:last-child { margin-bottom: 0; }
+    .tl-entry.is-hidden { display: none; }
+
+    /* Кружок — абсолютно, прикреплён к правому краю tl-list (на линии) */
+    .tl-node {
+      position: absolute;
+      right: -1.5rem;          /* = padding-right */
+      top: 0.6rem;
+      transform: translateX(50%); /* центрируем по линии */
+      z-index: 2;
+    }
+
+    /* Пустой кружок — просто хронология */
+    .tl-node__dot {
+      display: block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--faint);
+      background: var(--bg);
+    }
+
+    /* Цветной кружок — событие, кликабельный */
+    .tl-node__dot--event {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .tl-node__dot--event:hover {
+      transform: scale(1.55);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.08);
+    }
+    .tl-node__dot--event.is-open {
+      transform: scale(1.4);
+      box-shadow: 0 0 0 5px rgba(255,255,255,0.1);
+    }
+
+    /* Tooltip — появляется левее кружка при наведении */
+    .tl-node {
+      /* нужен для позиционирования tooltip */
+    }
+    .tl-tip {
+      position: absolute;
+      right: calc(100% + 0.6rem);
+      top: 50%;
+      transform: translateY(-50%);
+      background: #1e1c1a;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      color: var(--text-heading);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+    .tl-tip::after {
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 4px solid transparent;
+      border-left-color: var(--line);
+    }
+    .tl-node:hover .tl-tip { opacity: 1; }
+
+    /* Цвета кружков */
+    .tl--event  .tl-node__dot--event { background: #68b9d1; }
+    .tl--update .tl-node__dot--event { background: #7ec98a; }
+    .tl--fun    .tl-node__dot--event { background: #e0a84a; }
+
+    /* ── Карточки ── */
+    .tl-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* Статичная */
+    .tl-card--static {
+      padding: 0.6rem 0.85rem;
+    }
+    .tl-card__date {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+    }
+    .tl-card__text {
+      font-size: 0.875rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .tl-card__text strong { color: var(--text-heading); }
+
+    /* Интерактивная */
+    .tl-card--interactive {
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .tl-card--interactive:hover { transform: translateY(-1px); }
+
+    .tl--event  .tl-card--interactive { border-left: 3px solid #68b9d1; }
+    .tl--update .tl-card--interactive { border-left: 3px solid #7ec98a; }
+    .tl--fun    .tl-card--interactive { border-left: 3px solid #e0a84a; }
+
+    .tl-card__head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+    }
+    .tl-card__badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+    .tl--event  .tl-card__badge { color: #68b9d1; border-color: rgba(104,185,209,0.4); background: rgba(104,185,209,0.08); }
+    .tl--update .tl-card__badge { color: #7ec98a; border-color: rgba(126,201,138,0.4); background: rgba(126,201,138,0.08); }
+    .tl--fun    .tl-card__badge { color: #e0a84a; border-color: rgba(224,168,74,0.4);  background: rgba(224,168,74,0.08); }
+
+    .tl-card__title {
+      font-weight: 600;
+      color: var(--text-heading);
+      font-size: 0.875rem;
+      flex: 1;
+    }
+    .tl-card__when {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .tl-card__arrow {
+      color: var(--muted);
+      font-size: 0.72rem;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .tl-card--interactive.is-open .tl-card__arrow { transform: rotate(180deg); }
+
+    .tl-card__body {
+      display: none;
+      padding: 0 0.85rem 0.85rem;
+      border-top: 1px solid var(--line);
+    }
+    .tl-card--interactive.is-open .tl-card__body { display: block; }
+    .tl-card__body p {
+      margin: 0.5rem 0 0;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .tl-empty {
+      display: none;
+      padding: 1.5rem 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .tl-empty.is-visible { display: block; }
+
+    @media (max-width: 480px) {
+      .tl-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head"></header>
+
+  <div class="page page--inner">
+    <div class="layout-main" id="content">
+      <div id="catColPlaceholder"></div>
+      <div class="content-col">
+        <main class="content-card">
+          <article class="article">
+            <header class="article__head">
+              <h1 class="article__title">История сервера</h1>
+              <p class="article__meta">Хроника событий, обновлений и локальных приколов</p>
+            </header>
+            <div class="article__body">
+
+              <!-- Фильтры + кнопка Only History -->
+              <div class="tl-top">
+                <div class="tl-filters" id="tlFilters">
+                  <button class="tl-filter is-active" data-type="all">
+                    <span class="tl-dot-sm" style="background:var(--accent)"></span>Все
+                  </button>
+                  <button class="tl-filter" data-type="event">
+                    <span class="tl-dot-sm" style="background:#68b9d1"></span>Ивенты
+                  </button>
+                  <button class="tl-filter" data-type="update">
+                    <span class="tl-dot-sm" style="background:#7ec98a"></span>Обновления
+                  </button>
+                  <button class="tl-filter" data-type="fun">
+                    <span class="tl-dot-sm" style="background:#e0a84a"></span>Приколы
+                  </button>
+                </div>
+                <button class="tl-only-btn" id="tlOnlyHistory" title="Показать только записи в хронике (без событий)">
+                  Only history
+                </button>
+              </div>
+
+              <!-- Таймлайн -->
+              <div class="tl-list" id="tlList">
+
+                <!-- Статичная запись (пустой кружок) -->
+                <div class="tl-entry" data-type="update">
+                  <div class="tl-node">
+                    <span class="tl-node__dot"></span>
+                    <span class="tl-tip">Апрель 2026</span>
+                  </div>
+                  <div class="tl-card tl-card--static">
+                    <div class="tl-card__date">Апрель 2026</div>
+                    <div class="tl-card__text"><strong>Запуск сайта</strong> — открылся официальный сайт сервера.</div>
+                  </div>
+                </div>
+
+                <!-- Ивент (цветной кружок, кликабельный) -->
+                <div class="tl-entry tl--event" data-type="event">
+                  <div class="tl-node">
+                    <span class="tl-node__dot tl-node__dot--event"></span>
+                    <span class="tl-tip">Первая большая стройка</span>
+                  </div>
+                  <div class="tl-card tl-card--interactive">
+                    <div class="tl-card__head">
+                      <span class="tl-card__badge">Ивент</span>
+                      <span class="tl-card__title">Первая большая стройка</span>
+                      <span class="tl-card__when">Март 2026</span>
+                      <span class="tl-card__arrow">▼</span>
+                    </div>
+                    <div class="tl-card__body">
+                      <p>Несколько игроков объединились и за один вечер возвели масштабную конструкцию на весь сервер — башню из пропов высотой до потолка карты. Первый пример совместного строительства, задал традицию коллективных проектов.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Прикол (цветной кружок, кликабельный) -->
+                <div class="tl-entry tl--fun" data-type="fun">
+                  <div class="tl-node">
+                    <span class="tl-node__dot tl-node__dot--event"></span>
+                    <span class="tl-tip">Война бочек</span>
+                  </div>
+                  <div class="tl-card tl-card--interactive">
+                    <div class="tl-card__head">
+                      <span class="tl-card__badge">Прикол</span>
+                      <span class="tl-card__title">Война бочек</span>
+                      <span class="tl-card__when">Февраль 2026</span>
+                      <span class="tl-card__arrow">▼</span>
+                    </div>
+                    <div class="tl-card__body">
+                      <p>Кто-то заспавнил одну бочку, потом вторую, потом все подключились. Через 10 минут сервер лежал под горой из 300 бочек, FPS упал до 4. Администрация сделала клинап и ввела негласное правило «не больше 50 бочек за раз».</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Статичная запись -->
+                <div class="tl-entry" data-type="update">
+                  <div class="tl-node">
+                    <span class="tl-node__dot"></span>
+                    <span class="tl-tip">Январь 2026</span>
+                  </div>
+                  <div class="tl-card tl-card--static">
+                    <div class="tl-card__date">Январь 2026</div>
+                    <div class="tl-card__text"><strong>Обновление коллекции</strong> — пересобрана Steam-коллекция аддонов, загрузка стала быстрее.</div>
+                  </div>
+                </div>
+
+              </div><!-- /tl-list -->
+
+              <p class="tl-empty" id="tlEmpty">Нет записей выбранного типа.</p>
+              <p style="margin-top:1.25rem;font-size:.875rem;color:var(--muted)">Хотите добавить событие? Напишите в <a href="svyaz.html">Discord</a>.</p>
+            </div>
+            <footer class="article__foot">
+              <p class="article__updated">Страница: апрель 2026</p>
+            </footer>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div class="site-foot__inner">
+      <span>© 2026 Строй \ Убивай</span>
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Наверх</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+  <script>
+    (function () {
+      var filters  = document.querySelectorAll('.tl-filter');
+      var entries  = document.querySelectorAll('.tl-entry');
+      var empty    = document.getElementById('tlEmpty');
+      var onlyBtn  = document.getElementById('tlOnlyHistory');
+      var onlyMode = false; // режим "только хроника"
+
+      function applyFilter(type) {
+        var visible = 0;
+        entries.forEach(function (e) {
+          var isStatic = !e.querySelector('.tl-node__dot--event');
+          var matchType = type === 'all' || e.getAttribute('data-type') === type;
+          var matchOnly = !onlyMode || isStatic;
+          var show = matchType && matchOnly;
+          e.classList.toggle('is-hidden', !show);
+          if (show) visible++;
+        });
+        empty.classList.toggle('is-visible', visible === 0);
+      }
+
+      // Фильтры по типу
+      filters.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filters.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          applyFilter(btn.getAttribute('data-type'));
+        });
+      });
+
+      // Кнопка Only History
+      onlyBtn.addEventListener('click', function () {
+        onlyMode = !onlyMode;
+        onlyBtn.classList.toggle('is-active', onlyMode);
+        var activeFilter = document.querySelector('.tl-filter.is-active');
+        applyFilter(activeFilter ? activeFilter.getAttribute('data-type') : 'all');
+      });
+
+      // Раскрытие интерактивных карточек
+      document.querySelectorAll('.tl-card--interactive').forEach(function (card) {
+        card.addEventListener('click', function () {
+          var isOpen = card.classList.contains('is-open');
+          document.querySelectorAll('.tl-card--interactive').forEach(function (c) {
+            c.classList.remove('is-open');
+            var dot = c.closest('.tl-entry') && c.closest('.tl-entry').querySelector('.tl-node__dot--event');
+            if (dot) dot.classList.remove('is-open');
+          });
+          if (!isOpen) {
+            card.classList.add('is-open');
+            var dot = card.closest('.tl-entry') && card.closest('.tl-entry').querySelector('.tl-node__dot--event');
+            if (dot) dot.classList.add('is-open');
+          }
+        });
+      });
+
+      // Клик по кружку тоже раскрывает
+      document.querySelectorAll('.tl-node__dot--event').forEach(function (dot) {
+        dot.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var card = dot.closest('.tl-entry') && dot.closest('.tl-entry').querySelector('.tl-card--interactive');
+          if (card) card.click();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
